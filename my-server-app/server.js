@@ -1,21 +1,31 @@
 var express = require("express");
 var cors = require("cors");
-var bodyParser = require("body-parser");
 var db = require("./database.js");
 
 var app = express();
+const HTTP_PORT = 8080;
+const clientPort = Number(process.env.PORT || 3000);
+const origins = [`http://localhost:${clientPort}`, `http://127.0.0.1:${clientPort}`];
 
-app.use(cors());
-app.use(bodyParser.urlencoded({ extended: false }));
-app.use(bodyParser.json());
-
-// Server port
-var HTTP_PORT = 8080;
-
-// Start server
-app.listen(HTTP_PORT, () => {
-  console.log("Server running on port %PORT%".replace("%PORT%", HTTP_PORT));
+// Reject requests from other sites before handling any data or mutations.
+app.use((req, res, next) => {
+  const origin = req.get("Origin");
+  if (!["localhost", "127.0.0.1"].includes(req.hostname) ||
+      (origin && !origins.includes(origin))) {
+    return res.sendStatus(403);
+  }
+  res.set("Cache-Control", "no-store");
+  next();
 });
+app.use(cors({ origin: origins }));
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
+
+if (require.main === module) {
+  app.listen(HTTP_PORT, "127.0.0.1", () => {
+    console.log(`Timber API listening on http://127.0.0.1:${HTTP_PORT}`);
+  });
+}
 
 // Root endpoint
 app.get("/", (req, res, next) => {
@@ -28,7 +38,7 @@ app.get("/customer", (req, res, next) => {
   var params = [];
   db.all(sql, params, (err, rows) => {
     if (err) {
-      res.status(400).json({ error: err.message });
+      res.status(400).json({ error: "Unable to read records" });
       return;
     }
     res.json({
@@ -43,7 +53,7 @@ app.get("/sale", (req, res, next) => {
   var params = [];
   db.all(sql, params, (err, rows) => {
     if (err) {
-      res.status(400).json({ error: err.message });
+      res.status(400).json({ error: "Unable to read records" });
       return;
     }
     res.json({
@@ -58,7 +68,7 @@ app.get("/basket", (req, res, next) => {
   var params = [];
   db.all(sql, params, (err, rows) => {
     if (err) {
-      res.status(400).json({ error: err.message });
+      res.status(400).json({ error: "Unable to read records" });
       return;
     }
     res.json({
@@ -73,7 +83,7 @@ app.get("/product", (req, res, next) => {
   var params = [];
   db.all(sql, params, (err, rows) => {
     if (err) {
-      res.status(400).json({ error: err.message });
+      res.status(400).json({ error: "Unable to read records" });
       return;
     }
     res.json({
@@ -122,7 +132,7 @@ app.post("/basket/", (req, res, next) => {
 
   db.run(sql, params, function (err, result) {
     if (err) {
-      console.log(res.status(400).json({ error: err.message }));
+      res.status(400).json({ error: "Invalid record" });
       return;
     }
     res.json({
@@ -165,7 +175,7 @@ app.post("/sale/", (req, res, next) => {
 
   db.run(sql, params, function (err, result) {
     if (err) {
-      console.log(res.status(400).json({ error: err.message }));
+      res.status(400).json({ error: "Invalid record" });
       return;
     }
     res.json({
@@ -232,7 +242,7 @@ app.post("/customer/", (req, res, next) => {
 
   db.run(sql, params, function (err, result) {
     if (err) {
-      console.log(res.status(400).json({ error: err.message }));
+      res.status(400).json({ error: "Invalid record" });
       return;
     }
     res.json({
@@ -246,11 +256,9 @@ app.post("/customer/", (req, res, next) => {
 // updating the customer's login status
 // we use COALESCE function to keep the current value if there is no new value (null)
 app.put("/updateCustomer/:cust_id", (req, res, next) => {
-  console.log("UPDATE customer:" + req.params.cust_id);
   var data = {
     isLogged: req.body.isLogged,
   };
-  console.log("UPDATE customer: data.isLogged = " + data.isLogged);
   db.run(
     `UPDATE customer set 
       isLogged = COALESCE(?,isLogged) 
@@ -258,7 +266,7 @@ app.put("/updateCustomer/:cust_id", (req, res, next) => {
     [data.isLogged, req.params.cust_id],
     function (err, result) {
       if (err) {
-        res.status(400).json({ error: res.message });
+        res.status(400).json({ error: "Invalid record" });
         return;
       }
       res.json({
@@ -273,11 +281,9 @@ app.put("/updateCustomer/:cust_id", (req, res, next) => {
 // updating the product quantity
 // we use COALESCE function to keep the current value if there is no new value (null)
 app.put("/updateProduct/:prod_id", (req, res, next) => {
-  console.log("UPDATE Product:" + req.params.prod_id);
   var data = {
     prod_quantity: req.body.prod_quantity,
   };
-  console.log("UPDATE product: data.prod_quantity = " + data.prod_quantity);
   db.run(
     `UPDATE product set 
     prod_quantity = COALESCE(?,prod_quantity) 
@@ -285,7 +291,7 @@ app.put("/updateProduct/:prod_id", (req, res, next) => {
     [data.prod_quantity, req.params.prod_id],
     function (err, result) {
       if (err) {
-        res.status(400).json({ error: res.message });
+        res.status(400).json({ error: "Invalid record" });
         return;
       }
       res.json({
@@ -300,11 +306,9 @@ app.put("/updateProduct/:prod_id", (req, res, next) => {
 // updating the customer's bank amount
 // we use COALESCE function to keep the current value if there is no new value (null)
 app.put("/updateBank/:cust_id", (req, res, next) => {
-  console.log("UPDATE customer's bank:" + req.params.cust_id);
   var data = {
     card_amount: req.body.card_amount,
   };
-  console.log("UPDATE customer: data.card_amount = " + data.card_amount);
   db.run(
     `UPDATE customer set 
     card_amount = COALESCE(?,card_amount) 
@@ -312,7 +316,7 @@ app.put("/updateBank/:cust_id", (req, res, next) => {
     [data.card_amount, req.params.cust_id],
     function (err, result) {
       if (err) {
-        res.status(400).json({ error: res.message });
+        res.status(400).json({ error: "Invalid record" });
         return;
       }
       res.json({
@@ -327,7 +331,6 @@ app.put("/updateBank/:cust_id", (req, res, next) => {
 // updating the product table
 // we use COALESCE function to keep the current value if there is no new value (null)
 app.put("/saveProduct/:prod_id", (req, res, next) => {
-  console.log("UPDATE product prodID: " + req.params.prod_id);
   var data = {
     prod_img: req.body.prod_img,
     prod_name: req.body.prod_name,
@@ -336,7 +339,6 @@ app.put("/saveProduct/:prod_id", (req, res, next) => {
     old_price: req.body.old_price,
     current_price: req.body.current_price,
   };
-  console.log("UPDATE product = " + data.prod_name);
   db.run(
     `UPDATE product set 
     prod_img = COALESCE(?,prod_img),
@@ -357,7 +359,7 @@ app.put("/saveProduct/:prod_id", (req, res, next) => {
     ],
     function (err, result) {
       if (err) {
-        res.status(400).json({ error: res.message });
+        res.status(400).json({ error: "Invalid record" });
         return;
       }
       res.json({
@@ -372,9 +374,6 @@ app.put("/saveProduct/:prod_id", (req, res, next) => {
 // updating the customers Personal information
 // we use COALESCE function to keep the current value if there is no new value (null)
 app.put("/savePersonal/:cust_id", (req, res, next) => {
-  console.log(
-    "UPDATE customer's personal information custID: " + req.params.cust_id
-  );
   var data = {
     fName: req.body.fName,
     lName: req.body.lName,
@@ -382,7 +381,6 @@ app.put("/savePersonal/:cust_id", (req, res, next) => {
     phone_number: req.body.phone_number,
     password: req.body.password,
   };
-  console.log("UPDATE personal information = " + data.fName);
   db.run(
     `UPDATE customer set 
     fName = COALESCE(?,fName),
@@ -401,7 +399,7 @@ app.put("/savePersonal/:cust_id", (req, res, next) => {
     ],
     function (err, result) {
       if (err) {
-        res.status(400).json({ error: res.message });
+        res.status(400).json({ error: "Invalid record" });
         return;
       }
       res.json({
@@ -416,7 +414,6 @@ app.put("/savePersonal/:cust_id", (req, res, next) => {
 // updating the customers shipping information
 // we use COALESCE function to keep the current value if there is no new value (null)
 app.put("/saveAddress/:cust_id", (req, res, next) => {
-  console.log("UPDATE customer's address:" + req.params.cust_id);
   var data = {
     address1: req.body.address1,
     address2: req.body.address2,
@@ -425,7 +422,6 @@ app.put("/saveAddress/:cust_id", (req, res, next) => {
     zip: req.body.zip,
     country: req.body.country,
   };
-  console.log("UPDATE customer: data.address1 = " + data.address1);
   db.run(
     `UPDATE customer set 
     address1 = COALESCE(?,address1),
@@ -446,7 +442,7 @@ app.put("/saveAddress/:cust_id", (req, res, next) => {
     ],
     function (err, result) {
       if (err) {
-        res.status(400).json({ error: res.message });
+        res.status(400).json({ error: "Invalid record" });
         return;
       }
       res.json({
@@ -461,7 +457,6 @@ app.put("/saveAddress/:cust_id", (req, res, next) => {
 // updating the customers banking details
 // we use COALESCE function to keep the current value if there is no new value (null)
 app.put("/saveBank/:cust_id", (req, res, next) => {
-  console.log("UPDATE customer's Bank: " + req.params.cust_id);
   var data = {
     card_name: req.body.card_name,
     card_amount: req.body.card_amount,
@@ -470,15 +465,6 @@ app.put("/saveBank/:cust_id", (req, res, next) => {
     expir_year: req.body.expir_year,
     card_cvs: req.body.card_cvs,
   };
-  console.log(
-    "UPDATE customer: data.card_name = " +
-      data.card_name +
-      data.card_amount +
-      data.card_num +
-      data.expir_month +
-      data.expir_year +
-      data.card_cvs
-  );
   db.run(
     `UPDATE customer set 
     card_name = COALESCE(?,card_name),
@@ -499,7 +485,7 @@ app.put("/saveBank/:cust_id", (req, res, next) => {
     ],
     function (err, result) {
       if (err) {
-        res.status(400).json({ error: res.message });
+        res.status(400).json({ error: "Invalid record" });
         return;
       }
       res.json({
@@ -513,19 +499,20 @@ app.put("/saveBank/:cust_id", (req, res, next) => {
 
 // deleting a basket from the database
 app.delete("/deleteBasket/:bt_id", (req, res, next) => {
-  console.log("DELETE Basket " + req.params.bt_id);
-
-  db.run(`DELETE FROM basket WHERE bt_id=?`, req.params.bt_id),
+  db.run(`DELETE FROM basket WHERE bt_id=?`, [req.params.bt_id],
     function (err, result) {
       if (err) {
-        res.status(400).json({ error: res.message });
+        res.status(400).json({ error: "Invalid record" });
         return;
       }
       res.json({ message: "deleted", changes: this.changes });
-    };
+    }
+  );
 });
 
 // Default response for any other request
 app.use(function (req, res) {
-  res.status(404);
+  res.sendStatus(404);
 });
+
+module.exports = app;

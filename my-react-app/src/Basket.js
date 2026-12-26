@@ -1,3 +1,4 @@
+import useRecords from "./useRecords";
 // Basket.js
 // Importing the necessary files
 import React from "react";
@@ -100,29 +101,13 @@ function Basket(props) {
   // Created Hook Expressions React.useState()
   // Declaring a state variable (value) and call (setValue)
   const [value, setValue] = React.useState(0);
-  // Declaring a state variable (stud) and call (setStud)
-  const [stud, setStud] = React.useState([]);
+  const stud = useRecords("basket");
 
   /* Declaring a variable (handleChange) and assigning it an arrow function such that
      when it's called it utilises the setValue call to set the value state variable to the new value (newValue) */
   const handleChange = (event, newValue) => {
     setValue(newValue);
   };
-
-  /* Function that returns Axios get method which reads data from the URL,
-     then assigns the response to resData variable. */
-  function fetchRecords() {
-    axios
-      .get("http://localhost:8080/basket")
-      .then((response) => {
-        // handle success
-
-        var resData = response.data;
-        //var data = JSON.stringify(resData);
-        setStud(resData);
-      })
-      .catch((err) => console.log("Error: ", err));
-  }
 
   // Declaring a state variable
   const [k, setK] = React.useState(1);
@@ -335,7 +320,6 @@ function Basket(props) {
               </Typography>
             </div>
             <br />
-            {fetchRecords()}
             {stud.data &&
               stud.data.map((apply) => {
                 return (
@@ -422,7 +406,6 @@ function Basket(props) {
                                           )
                                           .then((response) => {
                                             // handle success
-                                            fetchRecords();
                                             var resData = response.data;
                                             let data = JSON.stringify(resData);
                                             window.alert(

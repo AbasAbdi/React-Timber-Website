@@ -1,3 +1,4 @@
+import useRecords from "./useRecords";
 // DeptMen.js
 // Importing the necessary files
 import React from "react";
@@ -123,8 +124,7 @@ function DeptMen() {
 
   // Created Hook Expressions React.useState()
 
-  // Declaring a state variable (cor) and call (setCor)
-  const [cor, setCor] = React.useState("");
+  const cor = useRecords("product");
 
   // Declaring a state variable (value) and call (setValue)
   const [value, setValue] = React.useState(0);
@@ -511,17 +511,6 @@ function DeptMen() {
   });
   /* Function that returns Axios get method which reads data from the URL,
      then assigns the response to resData variable. */
-  var fetchRecords = once(function () {
-    axios
-      .get("http://localhost:8080/product")
-      .then((response) => {
-        // handle success
-        var resData = response.data;
-        //var data = JSON.stringify(resData);
-        setCor(resData);
-      })
-      .catch((err) => console.log("Error: ", err));
-  });
 
   var updateProduct2 = once(function () {
     cor.data &&
@@ -1237,7 +1226,7 @@ function DeptMen() {
   }
 
   // Return for the DeptMen function
-  /* It begins by calling fetchRecords() who's function we already described. It then fills out the information to be displayed to the user, which it does by utilising 
+  /* It fills out the information to be displayed to the user, which it does by utilising
   the values contained within the props that it recieved from the SignIn component. Underneath each bit of information displayed to the user about the course, 
   there is a TextField/TextareaAutosize material ui components that allows the user to input new information for that particular section of the course. Whenever changes 
   are made to these components, it is saved by using the Hook Expressions we declared previously. When the "Update" button is clicked it calls 
@@ -1245,7 +1234,6 @@ function DeptMen() {
   Finally, the CR component is rendered to act as the footer for this section. */
   return (
     <main>
-      {fetchRecords()}
 
       <div className={classes.heroContent}>
         <div className={classes.heroButtons}>

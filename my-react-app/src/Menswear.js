@@ -1,3 +1,4 @@
+import useRecords from "./useRecords";
 // Menswear.js
 // Importing the necessary files
 import React from "react";
@@ -116,8 +117,7 @@ function Menswear(props) {
 
   // Created Hook Expressions React.useState()
 
-  // Declaring a state variable (cor) and call (setCor)
-  const [cor, setCor] = React.useState("");
+  const cor = useRecords("product");
 
   // Declaring a state variable (value) and call (setValue)
   const [value, setValue] = React.useState(0);
@@ -272,7 +272,6 @@ function Menswear(props) {
   });
 
   function saveCustID(n) {
-    fetchRecords();
 
     if (n === 1 && bt_size1 === "") {
       alert("Please select a size.");
@@ -1338,17 +1337,6 @@ function Menswear(props) {
         }
       });
   });
-  var fetchRecords = once(function () {
-    axios
-      .get("http://localhost:8080/product")
-      .then((response) => {
-        // handle success
-        var resData = response.data;
-        //var data = JSON.stringify(resData);
-        setCor(resData);
-      })
-      .catch((err) => console.log("Error: ", err));
-  });
 
   var saveBasket2 = once(function () {
     cor.data &&
@@ -1935,7 +1923,6 @@ function Menswear(props) {
 
   return (
     <main>
-      {fetchRecords()}
 
       <div className={classes.heroContent}>
         <div className={classes.heroButtons}>

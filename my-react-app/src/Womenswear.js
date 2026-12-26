@@ -1,3 +1,4 @@
+import useRecords from "./useRecords";
 // Womenswear.js
 // Importing the necessary files
 import React from "react";
@@ -116,8 +117,7 @@ function Womenswear(props) {
 
   // Created Hook Expressions React.useState()
 
-  // Declaring a state variable (cor) and call (setCor)
-  const [cor, setCor] = React.useState("");
+  const cor = useRecords("product");
 
   // Declaring a state variable (value) and call (setValue)
   const [value, setValue] = React.useState(0);
@@ -224,22 +224,6 @@ function Womenswear(props) {
   // Declaring a state variable (first) and call (setFirst)
   const [first, setFirst] = React.useState(0);
 
-  /* Function that returns Axios get method which reads data from the URL,
-     then assigns the response to resData variable. Finally it utilises the 
-     setCor call to set the cor state variable to the new value (resData). 
-     It catches any error and prints it to console.log.  */
-  function fetchRecords() {
-    axios
-      .get("http://localhost:8080/product")
-      .then((response) => {
-        // handle success
-        var resData = response.data;
-        //var data = JSON.stringify(resData);
-        setCor(resData);
-      })
-      .catch((err) => console.log("Error: ", err));
-  }
-
   function once(fn, context) {
     var result;
 
@@ -254,7 +238,6 @@ function Womenswear(props) {
   }
 
   function saveCustID(n) {
-    fetchRecords();
 
     if (n === 1 && bt_size1 === "") {
       alert("Please select a size.");
@@ -1855,7 +1838,6 @@ function Womenswear(props) {
   // Return for the Womenswear function
   return (
     <main>
-      {fetchRecords()}
 
       <div className={classes.heroContent}>
         <div className={classes.heroButtons}>

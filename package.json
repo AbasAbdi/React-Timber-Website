@@ -2,20 +2,16 @@
   "name": "react-timber-website",
   "version": "1.0.0",
   "description": "A clothing store selling male and female formal attire that I helped create using React, Node, Javascript, and SQLite in my second year.",
-  "main": "index.js",
   "scripts": {
-    "start": "concurrently \"npm run client\" \"npm run server\"",
-    "client": "cd my-react-app && react-scripts start",
+    "start": "concurrently -k \"npm run client\" \"npm run server\"",
+    "client": "npm start --workspace=my-react-app",
     "server": "cd my-server-app && node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "npm run build --workspace=my-react-app",
+    "test": "node --test my-server-app/server.test.js"
   },
   "dependencies": {
-    "concurrently": "^7.0.0",
-    "cors": "^2.8.5",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-scripts": "^5.0.1",
-    "sqlite3": "^5.1.7"
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
   },
   "repository": {
     "type": "git",
@@ -26,5 +22,37 @@
   "bugs": {
     "url": "https://github.com/AbasAbdi/React-Timber-Website/issues"
   },
-  "homepage": "https://github.com/AbasAbdi/React-Timber-Website#readme"
+  "homepage": "https://github.com/AbasAbdi/React-Timber-Website#readme",
+  "private": true,
+  "workspaces": [
+    "my-react-app"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  },
+  "overrides": {
+    "@material-ui/core": {
+      "react": "^18.3.1",
+      "react-dom": "^18.3.1"
+    },
+    "@material-ui/styles": {
+      "react": "^18.3.1",
+      "react-dom": "^18.3.1"
+    },
+    "react-swipeable-views": {
+      "react": "^18.3.1"
+    },
+    "react-swipeable-views-utils": {
+      "react": "^18.3.1"
+    },
+    "react-event-listener": {
+      "react": "^18.3.1"
+    },
+    "react-swipeable-views-core": {
+      "react": "^18.3.1"
+    }
+  }
 }

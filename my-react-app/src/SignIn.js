@@ -71,8 +71,8 @@ function SignIn(props) {
       stud.data &&
       stud.data.map((login, idx) => {
         if (
-          String(login.email).match(username) &&
-          login.password.match(password)
+          login.email === username &&
+          login.password === password
         ) {
           return setV(true) + setCustomer_id(login.cust_id);
         } else return null;

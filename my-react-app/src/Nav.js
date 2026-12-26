@@ -1,3 +1,4 @@
+import useRecords from "./useRecords";
 // Nav.js
 // Importing the necessary files
 import AppBar from "@material-ui/core/AppBar";
@@ -44,19 +45,8 @@ function Nav() {
   // Created Hook Expressions React.useState()
   // Declaring a state variable (state) and call (setState)
   const [state, setState] = React.useState("home");
-  const [stud, setStud] = React.useState("");
+  const stud = useRecords("customer");
 
-  function fetchCustomerRecords() {
-    axios
-      .get("http://localhost:8080/customer")
-      .then((response) => {
-        // handle success
-        var resData = response.data;
-        // var data = JSON.stringify(resData);
-        setStud(resData);
-      })
-      .catch((err) => console.log("Error: ", err));
-  }
   function updateLog() {
     return (
       stud.data &&
@@ -99,7 +89,6 @@ function Nav() {
     <div id="nav">
       <React.Fragment>
         <CssBaseline />
-        {fetchCustomerRecords()}
         <AppBar
           position="static"
           color="default"

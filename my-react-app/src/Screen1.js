@@ -1,3 +1,4 @@
+import useRecords from "./useRecords";
 // Screen1.js
 // Importing the necessary files
 import React from "react";
@@ -13,7 +14,6 @@ import Container from "@material-ui/core/Container";
 import Womenswear from "./Womenswear";
 import Menswear from "./Menswear";
 import CR from "./CR";
-import axios from "axios";
 
 // Declaring the useStyles react hook.
 const useStyles = makeStyles((theme) => ({
@@ -48,8 +48,7 @@ function Screen1() {
   // Created Hook Expressions React.useState()
   // Declaring a state variable (state) and call (setState)
   const [state, setState] = React.useState("home");
-  // Declaring a state variable (stud) and call (setStud)
-  const [stud, setStud] = React.useState([]);
+  const stud = useRecords("customer");
 
   /* Nested if statements that take the value of the "state" variable we declared earlier 
    as a conditional argument and returns the Womenswear component or the Menswear component 
@@ -60,17 +59,6 @@ function Screen1() {
     return <Menswear stud={stud} />;
   }
 
-  function fetchCustomerRecords() {
-    axios
-      .get("http://localhost:8080/customer")
-      .then((response) => {
-        // handle success
-        var resData = response.data;
-        // var data = JSON.stringify(resData);
-        setStud(resData);
-      })
-      .catch((err) => console.log("Error: ", err));
-  }
   // Return for the Screen1 function
   /* It renders material ui's Typography component containing the title and secondary information that will be displayed to the user. 
   Then it shows two cards containing information on Womenswear or Menswear that the user can browse through. 
@@ -79,7 +67,6 @@ function Screen1() {
   return (
     <main>
       <div className={classes.heroContent}>
-        {fetchCustomerRecords()}
         <Container className={classes.cardGrid} maxWidth="md">
           <Typography
             component="h1"
