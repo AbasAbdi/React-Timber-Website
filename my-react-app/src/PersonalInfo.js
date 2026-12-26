@@ -50,7 +50,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 // Declaring a const variable (steps) and assigning it an array with three values.
-const steps = ["Login Information", "Shipping Information", "Banking Details"];
+const steps = ["Login Information", "Shipping Information", "Demo Wallet"];
 
 // PersonalInfo function
 function PersonalInfo() {
@@ -61,8 +61,6 @@ function PersonalInfo() {
   // Declaring a state variable (activeStep) and call (setActiveStep)
   const [activeStep, setActiveStep] = React.useState(0);
 
-  // Declaring a state variable (isLogged) and call (setIsLogged
-  const [isLogged] = React.useState("no");
   // Declaring a state variable (fName) and call (setFname)
   const [fName, setFname] = React.useState("");
   // Declaring a state variable (lName) and call (setLname)
@@ -97,8 +95,8 @@ function PersonalInfo() {
     alert("You did not input a valid email.");
     setEmail("");
     setActiveStep(0);
-  } else if (activeStep === 1 && password === "") {
-    alert("Please input your password.");
+  } else if (activeStep === 1 && (password.length < 8 || password.length > 128)) {
+    alert("Use a unique demo passphrase of 8 to 128 characters.");
     setActiveStep(0);
   } else if (activeStep === 1 && password !== cPassword) {
     alert("Your password and your confirm password do not match.");
@@ -108,7 +106,6 @@ function PersonalInfo() {
   } else if (activeStep === 1) {
     return (
       <Shipping
-        isLogged={isLogged}
         fName={fName}
         lName={lName}
         email={email}
@@ -134,6 +131,7 @@ function PersonalInfo() {
             Customer Registration
           </Typography>
 
+          <Typography>Use fictional details and a throwaway demo passphrase only.</Typography>
           <Stepper activeStep={0} className={classes.stepper}>
             {steps.map((label) => (
               <Step key={label}>
@@ -155,7 +153,7 @@ function PersonalInfo() {
                 value={fName}
                 onChange={(e) => setFname(e.target.value)}
                 fullWidth
-                autoComplete="given-name"
+                autoComplete="off"
               />
             </Grid>
             <Grid item xs={12} sm={6}>
@@ -167,7 +165,7 @@ function PersonalInfo() {
                 value={lName}
                 onChange={(e) => setLname(e.target.value)}
                 fullWidth
-                autoComplete="family-name"
+                autoComplete="off"
               />
             </Grid>
             <Grid item xs={12} sm={6}>
@@ -195,9 +193,11 @@ function PersonalInfo() {
             <Grid item xs={12} sm={6}>
               <TextField
                 required
+                type="password"
+                autoComplete="new-password"
                 id="password"
                 name="password"
-                label="Password"
+                label="Demo passphrase (8+ characters)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 fullWidth
@@ -206,9 +206,11 @@ function PersonalInfo() {
             <Grid item xs={12} sm={6}>
               <TextField
                 required
+                type="password"
+                autoComplete="new-password"
                 id="confirm-password"
                 name="confirm-password"
-                label="Confrim Password"
+                label="Confirm demo passphrase"
                 value={cPassword}
                 onChange={(e) => setCpassword(e.target.value)}
                 fullWidth

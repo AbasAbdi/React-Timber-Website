@@ -2,6 +2,7 @@ var express = require("express");
 var cors = require("cors");
 var db = require("./database.js");
 
+const { router: accounts, customerOnly } = require("./accounts.js");
 var app = express();
 const HTTP_PORT = 8080;
 const clientPort = Number(process.env.PORT || 3000);
@@ -17,9 +18,20 @@ app.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 });
-app.use(cors({ origin: origins }));
-app.use(express.urlencoded({ extended: false }));
-app.use(express.json());
+app.use(cors({ origin: origins, credentials: true }));
+app.use(express.json({ limit: "16kb" }));
+app.use((req, res, next) => {
+  if (["POST", "PUT"].includes(req.method)) {
+    if (!req.is("application/json") || !req.body || typeof req.body !== "object") {
+      return res.sendStatus(415);
+    }
+    if (Object.keys(req.body).some(key => /^(card_|expir_)/i.test(key))) {
+      return res.status(400).json({ error: "This demo does not accept card details" });
+    }
+  }
+  next();
+});
+app.use(accounts);
 
 if (require.main === module) {
   app.listen(HTTP_PORT, "127.0.0.1", () => {
@@ -32,23 +44,9 @@ app.get("/", (req, res, next) => {
   res.json({ message: "Ok. Server is running." });
 });
 
-// List all the customer information
-app.get("/customer", (req, res, next) => {
-  let sql = `SELECT * FROM customer`;
-  var params = [];
-  db.all(sql, params, (err, rows) => {
-    if (err) {
-      res.status(400).json({ error: "Unable to read records" });
-      return;
-    }
-    res.json({
-      data: rows,
-    });
-  });
-});
-
 // List all the sale information
 app.get("/sale", (req, res, next) => {
+  if (req.session.staff !== "SalesTeam") return res.sendStatus(403);
   let sql = `SELECT * FROM sale`;
   var params = [];
   db.all(sql, params, (err, rows) => {
@@ -62,10 +60,10 @@ app.get("/sale", (req, res, next) => {
   });
 });
 
-// List all the basket information
-app.get("/basket", (req, res, next) => {
-  let sql = `SELECT * FROM basket`;
-  var params = [];
+// Show only the current customer’s basket
+app.get("/basket", customerOnly, (req, res, next) => {
+  let sql = `SELECT * FROM basket WHERE cust_id = ?`;
+  var params = [req.session.customerId];
   db.all(sql, params, (err, rows) => {
     if (err) {
       res.status(400).json({ error: "Unable to read records" });
@@ -93,7 +91,7 @@ app.get("/product", (req, res, next) => {
 });
 
 // Adding new basket information into the database
-app.post("/basket/", (req, res, next) => {
+app.post("/basket/", customerOnly, (req, res, next) => {
   var errors = [];
   if (!req.body.prod_id) {
     errors.push("Product ID not specified");
@@ -107,7 +105,7 @@ app.post("/basket/", (req, res, next) => {
     bt_img: req.body.bt_img,
     bt_name: req.body.bt_name,
     prod_id: req.body.prod_id,
-    cust_id: req.body.cust_id,
+    cust_id: req.session.customerId,
     bt_size: req.body.bt_size,
     bt_quantity: req.body.bt_quantity,
     bt_price: req.body.bt_price,
@@ -137,14 +135,13 @@ app.post("/basket/", (req, res, next) => {
     }
     res.json({
       message: "success",
-      data: data,
       id: this.lastID,
     });
   });
 });
 
 // Adding new sale information into the database
-app.post("/sale/", (req, res, next) => {
+app.post("/sale/", customerOnly, (req, res, next) => {
   var errors = [];
   if (!req.body.prod_name) {
     errors.push("Product name not specified");
@@ -180,107 +177,14 @@ app.post("/sale/", (req, res, next) => {
     }
     res.json({
       message: "success",
-      data: data,
       id: this.lastID,
     });
   });
-});
-
-// Adding a new Customers Info into the database
-app.post("/customer/", (req, res, next) => {
-  var errors = [];
-  if (!req.body.fName) {
-    errors.push("Customer first name not specified");
-  }
-  if (errors.length) {
-    res.status(400).json({ error: errors.join(",") });
-    return;
-  }
-
-  var data = {
-    isLogged: req.body.isLogged,
-    fName: req.body.fName,
-    lName: req.body.lName,
-    email: req.body.email,
-    phone_number: req.body.phone_number,
-    password: req.body.password,
-    address1: req.body.address1,
-    address2: req.body.address2,
-    city: req.body.city,
-    state: req.body.state,
-    zip: req.body.zip,
-    country: req.body.country,
-    card_name: req.body.card_name,
-    card_amount: req.body.card_amount,
-    card_num: req.body.card_num,
-    expir_month: req.body.expir_month,
-    expir_year: req.body.expir_year,
-    card_cvs: req.body.card_cvs,
-  };
-  var sql =
-    "INSERT INTO customer(isLogged, fName, lName, email, phone_number, password, address1, address2, city, state, zip, country, card_name, card_amount, card_num, expir_month, expir_year, card_cvs) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-  var params = [
-    data.isLogged,
-    data.fName,
-    data.lName,
-    data.email,
-    data.phone_number,
-    data.password,
-    data.address1,
-    data.address2,
-    data.city,
-    data.state,
-    data.zip,
-    data.country,
-    data.card_name,
-    data.card_amount,
-    data.card_num,
-    data.expir_month,
-    data.expir_year,
-    data.card_cvs,
-  ];
-
-  db.run(sql, params, function (err, result) {
-    if (err) {
-      res.status(400).json({ error: "Invalid record" });
-      return;
-    }
-    res.json({
-      message: "success",
-      data: data,
-      id: this.lastID,
-    });
-  });
-});
-
-// updating the customer's login status
-// we use COALESCE function to keep the current value if there is no new value (null)
-app.put("/updateCustomer/:cust_id", (req, res, next) => {
-  var data = {
-    isLogged: req.body.isLogged,
-  };
-  db.run(
-    `UPDATE customer set 
-      isLogged = COALESCE(?,isLogged) 
-           WHERE cust_id = ?`,
-    [data.isLogged, req.params.cust_id],
-    function (err, result) {
-      if (err) {
-        res.status(400).json({ error: "Invalid record" });
-        return;
-      }
-      res.json({
-        message: "success",
-        data: data,
-        changes: this.changes,
-      });
-    }
-  );
 });
 
 // updating the product quantity
 // we use COALESCE function to keep the current value if there is no new value (null)
-app.put("/updateProduct/:prod_id", (req, res, next) => {
+app.put("/updateProduct/:prod_id", customerOnly, (req, res, next) => {
   var data = {
     prod_quantity: req.body.prod_quantity,
   };
@@ -296,32 +200,6 @@ app.put("/updateProduct/:prod_id", (req, res, next) => {
       }
       res.json({
         message: "success",
-        data: data,
-        changes: this.changes,
-      });
-    }
-  );
-});
-
-// updating the customer's bank amount
-// we use COALESCE function to keep the current value if there is no new value (null)
-app.put("/updateBank/:cust_id", (req, res, next) => {
-  var data = {
-    card_amount: req.body.card_amount,
-  };
-  db.run(
-    `UPDATE customer set 
-    card_amount = COALESCE(?,card_amount) 
-           WHERE cust_id = ?`,
-    [data.card_amount, req.params.cust_id],
-    function (err, result) {
-      if (err) {
-        res.status(400).json({ error: "Invalid record" });
-        return;
-      }
-      res.json({
-        message: "success",
-        data: data,
         changes: this.changes,
       });
     }
@@ -331,6 +209,10 @@ app.put("/updateBank/:cust_id", (req, res, next) => {
 // updating the product table
 // we use COALESCE function to keep the current value if there is no new value (null)
 app.put("/saveProduct/:prod_id", (req, res, next) => {
+  const owner = db.prepare("SELECT prod_gender FROM product WHERE prod_id = ?").get(req.params.prod_id);
+  if (!owner || req.session.staff !== (owner.prod_gender === "Female" ? "DeptWomen" : "DeptMen")) {
+    return res.sendStatus(403);
+  }
   var data = {
     prod_img: req.body.prod_img,
     prod_name: req.body.prod_name,
@@ -364,47 +246,6 @@ app.put("/saveProduct/:prod_id", (req, res, next) => {
       }
       res.json({
         message: "success",
-        data: data,
-        changes: this.changes,
-      });
-    }
-  );
-});
-
-// updating the customers Personal information
-// we use COALESCE function to keep the current value if there is no new value (null)
-app.put("/savePersonal/:cust_id", (req, res, next) => {
-  var data = {
-    fName: req.body.fName,
-    lName: req.body.lName,
-    email: req.body.email,
-    phone_number: req.body.phone_number,
-    password: req.body.password,
-  };
-  db.run(
-    `UPDATE customer set 
-    fName = COALESCE(?,fName),
-    lName = COALESCE(?,lName),
-    email = COALESCE(?,email), 
-    phone_number = COALESCE(?,phone_number),
-    password = COALESCE(?,password)
-           WHERE cust_id = ?`,
-    [
-      data.fName,
-      data.lName,
-      data.email,
-      data.phone_number,
-      data.password,
-      req.params.cust_id,
-    ],
-    function (err, result) {
-      if (err) {
-        res.status(400).json({ error: "Invalid record" });
-        return;
-      }
-      res.json({
-        message: "success",
-        data: data,
         changes: this.changes,
       });
     }
@@ -413,7 +254,7 @@ app.put("/savePersonal/:cust_id", (req, res, next) => {
 
 // updating the customers shipping information
 // we use COALESCE function to keep the current value if there is no new value (null)
-app.put("/saveAddress/:cust_id", (req, res, next) => {
+app.put("/saveAddress/:cust_id", customerOnly, (req, res, next) => {
   var data = {
     address1: req.body.address1,
     address2: req.body.address2,
@@ -447,50 +288,6 @@ app.put("/saveAddress/:cust_id", (req, res, next) => {
       }
       res.json({
         message: "success",
-        data: data,
-        changes: this.changes,
-      });
-    }
-  );
-});
-
-// updating the customers banking details
-// we use COALESCE function to keep the current value if there is no new value (null)
-app.put("/saveBank/:cust_id", (req, res, next) => {
-  var data = {
-    card_name: req.body.card_name,
-    card_amount: req.body.card_amount,
-    card_num: req.body.card_num,
-    expir_month: req.body.expir_month,
-    expir_year: req.body.expir_year,
-    card_cvs: req.body.card_cvs,
-  };
-  db.run(
-    `UPDATE customer set 
-    card_name = COALESCE(?,card_name),
-    card_amount = COALESCE(?,card_amount),
-    card_num = COALESCE(?,card_num), 
-    expir_month = COALESCE(?,expir_month),
-    expir_year = COALESCE(?,expir_year),
-    card_cvs = COALESCE(?,card_cvs)
-           WHERE cust_id = ?`,
-    [
-      data.card_name,
-      data.card_amount,
-      data.card_num,
-      data.expir_month,
-      data.expir_year,
-      data.card_cvs,
-      req.params.cust_id,
-    ],
-    function (err, result) {
-      if (err) {
-        res.status(400).json({ error: "Invalid record" });
-        return;
-      }
-      res.json({
-        message: "success",
-        data: data,
         changes: this.changes,
       });
     }
@@ -498,8 +295,8 @@ app.put("/saveBank/:cust_id", (req, res, next) => {
 });
 
 // deleting a basket from the database
-app.delete("/deleteBasket/:bt_id", (req, res, next) => {
-  db.run(`DELETE FROM basket WHERE bt_id=?`, [req.params.bt_id],
+app.delete("/deleteBasket/:bt_id", customerOnly, (req, res, next) => {
+  db.run(`DELETE FROM basket WHERE bt_id=? AND cust_id=?`, [req.params.bt_id, req.session.customerId],
     function (err, result) {
       if (err) {
         res.status(400).json({ error: "Invalid record" });
@@ -513,6 +310,12 @@ app.delete("/deleteBasket/:bt_id", (req, res, next) => {
 // Default response for any other request
 app.use(function (req, res) {
   res.sendStatus(404);
+});
+
+// Avoid including request bodies or database errors in responses and logs.
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  res.status(err.status === 400 ? 400 : 500).json({ error: "Request failed" });
 });
 
 module.exports = app;

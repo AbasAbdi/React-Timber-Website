@@ -24,7 +24,7 @@ export default function useRecords(resource) {
 
     const observer = axios.interceptors.response.use(response => {
       const { method, url } = response.config;
-      if (active && method !== "get" && url.startsWith(api)) {
+      if (active && method !== "get" && (url.startsWith(api) || url.startsWith("http://127.0.0.1:8080/"))) {
         clearTimeout(timer);
         timer = setTimeout(refresh, 50);
       }

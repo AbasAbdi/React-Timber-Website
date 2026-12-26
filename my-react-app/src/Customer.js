@@ -164,12 +164,9 @@ function Customer(props) {
 
     axios
       .put(`http://localhost:8080/savePersonal/${customer_id}`, value)
-      .then((response) => {
-        // handle success
-        var resData = response.data;
-        let data = JSON.stringify(resData);
-        window.alert("Response recieved from server = " + data);
-      });
+      .then(() => {
+        window.alert("Account updated.");
+      }).catch(() => alert("Could not update the account."));
   });
 
   var saveAddress = once(function () {
@@ -184,33 +181,21 @@ function Customer(props) {
 
     axios
       .put(`http://localhost:8080/saveAddress/${customer_id}`, value1)
-      .then((response) => {
-        // handle success
-        var resData = response.data;
-        let data = JSON.stringify(resData);
-        window.alert("Response recieved from server = " + data);
-      });
+      .then(() => {
+        window.alert("Account updated.");
+      }).catch(() => alert("Could not update the account."));
   });
 
-  var saveBank = once(function () {
-    const value2 = {
-      card_name: card_name,
-      card_amount: card_amount,
-      card_num: card_num,
-      expir_month: expir_month,
-      expir_year: expir_year,
-      card_cvs: card_cvs,
-    };
-
-    axios
-      .put(`http://localhost:8080/saveBank/${customer_id}`, value2)
-      .then((response) => {
-        // handle success
-        var resData = response.data;
-        let data = JSON.stringify(resData);
-        window.alert("Response recieved from server = " + data);
+  async function saveWallet() {
+    try {
+      await axios.put(`http://localhost:8080/wallet/${customer_id}`, {
+        demo_balance: Number(balance),
       });
-  });
+      alert("Demo balance updated.");
+    } catch {
+      alert("Please check your demo balance and sign-in.");
+    }
+  }
 
   // Declaring a state variable (fName) and call (setFname)
   const [fName, setFname] = React.useState("");
@@ -240,18 +225,7 @@ function Customer(props) {
 
   // Declaring a state variable (activeStep) and call (setActiveStep)
   const [activeStep, setActiveStep] = React.useState(0);
-  // Declaring a state variable (card_name) and call (setCard_name)
-  const [card_name, setCard_name] = React.useState("");
-  // Declaring a state variable (card_amount) and call (setCard_amount)
-  const [card_amount, setCard_amount] = React.useState("");
-  // Declaring a state variable (card_num) and call (setCard_num)
-  const [card_num, setCard_num] = React.useState("");
-  // Declaring a state variable (expir_month) and call (setExpir_month)
-  const [expir_month, setExpir_month] = React.useState("");
-  // Declaring a state variable expir_year) and call (setExpir_year)
-  const [expir_year, setExpir_year] = React.useState("");
-  // Declaring a state variable (card_cvs) and call (setCard_cvs)
-  const [card_cvs, setCard_cvs] = React.useState("");
+  const [balance, setBalance] = React.useState("");
 
   /* Declaring a variable (handleChangeIndex) and assigning it an arrow functiin such that
      when it's called it utilises the setValue2 call to set the value2 state variable to the new value (index) */
@@ -277,8 +251,8 @@ function Customer(props) {
     alert("You did not input a valid email.");
     setEmail("");
     setActiveStep(0);
-  } else if (activeStep === 1 && password === "") {
-    alert("Please input your password.");
+  } else if (activeStep === 1 && (password.length < 8 || password.length > 128)) {
+    alert("Use a unique demo passphrase of 8 to 128 characters.");
     setActiveStep(0);
   } else if (activeStep === 1 && password !== cPassword) {
     alert("Your password and your confirm password do not match.");
@@ -310,23 +284,6 @@ function Customer(props) {
     setActiveStep(0);
   } else if (activeStep === 2) {
     saveAddress();
-    setActiveStep(0);
-  }
-
-  if (activeStep === 3 && card_num === "") {
-    alert("Please input your card number");
-    setActiveStep(0);
-  } else if (activeStep === 3 && expir_month === "") {
-    alert("Please input your card expiration Month.");
-    setActiveStep(0);
-  } else if (activeStep === 3 && expir_year === "") {
-    alert("Please input your card expiration Year.");
-    setActiveStep(0);
-  } else if (activeStep === 3 && card_cvs === "") {
-    alert("Please input your card CVS.");
-    setActiveStep(0);
-  } else if (activeStep === 3) {
-    saveBank();
     setActiveStep(0);
   }
 
@@ -369,7 +326,7 @@ function Customer(props) {
                   label="Update My Shipping Information"
                   {...a11yProps2(1)}
                 />
-                <Tab label="Update My Banking Details" {...a11yProps2(2)} />
+                <Tab label="Update My Demo Wallet" {...a11yProps2(2)} />
               </Tabs>
 
               <SwipeableViews
@@ -395,7 +352,7 @@ function Customer(props) {
                             value={fName}
                             onChange={(e) => setFname(e.target.value)}
                             fullWidth
-                            autoComplete="given-name"
+                            autoComplete="off"
                           />
                         </Grid>
                         <Grid item xs={12} sm={6}>
@@ -407,7 +364,7 @@ function Customer(props) {
                             value={lName}
                             onChange={(e) => setLname(e.target.value)}
                             fullWidth
-                            autoComplete="family-name"
+                            autoComplete="off"
                           />
                         </Grid>
                         <Grid item xs={12} sm={6}>
@@ -435,9 +392,11 @@ function Customer(props) {
                         <Grid item xs={12} sm={6}>
                           <TextField
                             required
+                            type="password"
+                            autoComplete="new-password"
                             id="password"
                             name="password"
-                            label="Password"
+                            label="Demo passphrase (8+ characters)"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             fullWidth
@@ -446,9 +405,11 @@ function Customer(props) {
                         <Grid item xs={12} sm={6}>
                           <TextField
                             required
+                            type="password"
+                            autoComplete="new-password"
                             id="confirm-password"
                             name="confirm-password"
-                            label="Confrim Password"
+                            label="Confirm demo passphrase"
                             value={cPassword}
                             onChange={(e) => setCpassword(e.target.value)}
                             fullWidth
@@ -569,95 +530,23 @@ function Customer(props) {
                     <main className={classes.layout}>
                       <Paper className={classes.paper}>
                         <Typography component="h6" variant="h5" align="center">
-                          Update My Banking Details
+                          Update my demo wallet
                         </Typography>
-                        <br />
-                        <Grid container spacing={3}>
-                          <Grid item xs={12} sm={6}>
-                            <TextField
-                              required
-                              id="card_name"
-                              name="card_name"
-                              label="Cardholder name"
-                              value={card_name}
-                              placeholder="Cardholder name"
-                              onChange={(e) => setCard_name(e.target.value)}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid item xs={12} sm={6}>
-                            <TextField
-                              required
-                              id="card_amount"
-                              name="card_amount"
-                              label="Balance on the card"
-                              value={card_amount}
-                              placeholder="£ "
-                              onChange={(e) => setCard_amount(e.target.value)}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid item xs={12}>
-                            <TextField
-                              required
-                              id="card_num"
-                              name="card_num"
-                              label="Card number"
-                              value={card_num}
-                              placeholder="Card number"
-                              onChange={(e) => setCard_num(e.target.value)}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid item xs={12} sm={6}>
-                            <TextField
-                              required
-                              id="expir_month"
-                              name="expir_month"
-                              label="Expiration Month"
-                              value={expir_month}
-                              placeholder="Expiration Month"
-                              onChange={(e) => setExpir_month(e.target.value)}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid item xs={12} sm={6}>
-                            <TextField
-                              required
-                              id="expir_year"
-                              name="expir_year"
-                              label="Expiration Year"
-                              value={expir_year}
-                              placeholder="Expiration Year"
-                              onChange={(e) => setExpir_year(e.target.value)}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid item xs={12} sm={6}>
-                            <TextField
-                              required
-                              id="card_cvs"
-                              name="card_cvs"
-                              label="CVS"
-                              value={card_cvs}
-                              placeholder="CVS"
-                              onChange={(e) => setCard_cvs(e.target.value)}
-                              fullWidth
-                            />
-                          </Grid>
-                        </Grid>
-                        <React.Fragment>
-                          <div className={classes.buttons}>
-                            <Button
-                              variant="contained"
-                              color="primary"
-                              onClick={(e) => setActiveStep(3)}
-                              className={classes.button}
-                            >
-                              Submit
-                            </Button>
-                          </div>
-                        </React.Fragment>
+                        <TextField
+                          id="demo_balance"
+                          label="Demo balance (£)"
+                          type="number"
+                          inputProps={{ min: 0, max: 1000000 }}
+                          value={balance}
+                          onChange={(e) => setBalance(e.target.value)}
+                          fullWidth
+                        />
+                        <div className={classes.buttons}>
+                          <Button variant="contained" color="primary" onClick={saveWallet}
+                            className={classes.button}>
+                            Submit
+                          </Button>
+                        </div>
                       </Paper>
                     </main>
                     <div></div>

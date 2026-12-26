@@ -55,7 +55,7 @@ function Finish() {
                 Thank you for registering with us.
               </Typography>
               <Typography variant="subtitle1">
-                Your are now a registered member of Timber. Welcome aboard!
+                Your demo account is ready. <a href="/">Return home</a> and select Login.
               </Typography>
             </React.Fragment>
           </React.Fragment>

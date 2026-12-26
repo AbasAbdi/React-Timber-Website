@@ -8,10 +8,29 @@ Use Node.js 24 or newer with npm. From the repository root, run `npm ci` and
 If port 3000 is busy, set `PORT` for both processes, for example
 `PORT=3001 npm start`.
 
-This is a single-user coursework demo. Use fictional data only. The account
-and checkout screens simulate sign-in and payments. They do not protect
-real credentials or process payments. Keep the app local. To discard all
-changes when the API stops, run `TIMBER_DB=:memory: npm start`.
+This is a local coursework demo. Use fictional details and a throwaway
+passphrase. Registration creates a demo wallet with a simulated balance.
+Never enter real payment or identity details. Run
+`TIMBER_DB=:memory: npm start` to discard changes when the API stops.
+
+## Demo accounts
+
+Select Login and then Register. Enter an invented email such as
+`shopper@example.invalid` and a unique 8–128 character passphrase. Use that
+email to sign in. The API verifies a salted scrypt hash and gives the browser
+an HttpOnly, SameSite=Strict cookie. Sessions are local to the running
+server and expire after 30 minutes. Restarting the API signs everyone out.
+
+The app creates `my-server-app/Timber.local.db`, which Git ignores. The app
+does not load or distribute a prebuilt customer database. Plaintext accounts and stored
+login flags from the old file are never accepted. Register a new fictional
+account. The checkout uses a demo balance and accepts no card credentials.
+
+Staff sign-in is off by default. To try the staff views locally, set
+`TIMBER_STAFF_CODE` in your environment to a new throwaway passphrase before
+starting the server. Choose Staff and use `DeptWomen`, `DeptMen`, or
+`SalesTeam` with that code. This in-memory session setup is intended only
+for the local demo. Do not expose the app to the internet.
 
 ## Verify and maintain
 

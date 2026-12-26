@@ -127,7 +127,7 @@ function Basket(props) {
         stud.data &&
           stud.data.map((bask) => {
             if (cust.cust_id !== 43 && cust.isLogged === "yes") {
-              const card_amount = cust.card_amount - total();
+              const demo_balance = cust.demo_balance - total();
               const t_price = bask.bt_price;
               const t_cost = bask.prod_cost;
               const t_quantity = bask.bt_quantity;
@@ -136,7 +136,7 @@ function Basket(props) {
               const cust_name = cust.fName + " " + cust.lName;
               const prod_name = bask.bt_name;
               const value1 = {
-                card_amount: card_amount,
+                demo_balance: demo_balance,
               };
               const value = {
                 prod_name: prod_name,
@@ -147,7 +147,7 @@ function Basket(props) {
                 profit: profit,
               };
 
-              if (card_amount >= 0) {
+              if (demo_balance >= 0) {
                 axios
                   .post("http://localhost:8080/sale", value)
                   .then((response) => {
@@ -158,7 +158,7 @@ function Basket(props) {
                   });
 
                 axios
-                  .put(`http://localhost:8080/updateBank/${custer}`, value1)
+                  .put(`http://localhost:8080/wallet/${custer}`, value1)
                   .then((response) => {
                     // handle success
                     var resData = response.data;
@@ -168,7 +168,7 @@ function Basket(props) {
                     );
                   });
               }
-              if (card_amount < 0) {
+              if (demo_balance < 0) {
                 alert(
                   "Sorry but there is not enough funds in this account to complete the transaction."
                 );
@@ -522,14 +522,9 @@ function Basket(props) {
                                   style={style2}
                                 />
                               </CardMedia>
-                              <Typography>Bank Card</Typography>
+                              <Typography>Demo wallet</Typography>
                               <Divider />
-                              <Typography>
-                                Card Holder: {cust.card_name}
-                              </Typography>
-                              <Typography>
-                                Ending in {cust.card_num.toString().substr(-4)}
-                              </Typography>
+                              <Typography>Balance: £{cust.demo_balance}</Typography>
                             </CardContent>
                             <CardActions>
                               <Button

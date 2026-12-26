@@ -3,7 +3,6 @@
 import React from "react";
 import { makeStyles } from "@material-ui/core/styles";
 import Typography from "@material-ui/core/Typography";
-import Grid from "@material-ui/core/Grid";
 import TextField from "@material-ui/core/TextField";
 import Button from "@material-ui/core/Button";
 import Stepper from "@material-ui/core/Stepper";
@@ -54,113 +53,29 @@ const useStyles = makeStyles((theme) => ({
 
 // Banking function that takes props as arguments
 function Banking(props) {
-  // Declaring the props for this function
-  const {
-    isLogged,
-    fName,
-    lName,
-    email,
-    phone_number,
-    password,
-    address1,
-    address2,
-    city,
-    state,
-    zip,
-    country,
-  } = props;
-
-  function once(fn, context) {
-    var result;
-
-    return function () {
-      if (fn) {
-        result = fn.apply(context || this, arguments);
-        fn = null;
-      }
-
-      return result;
-    };
-  }
-
-  var saveCustomer = once(function () {
-    const value = {
-      isLogged: isLogged,
-      fName: fName,
-      lName: lName,
-      email: email,
-      phone_number: phone_number,
-      password: password,
-      address1: address1,
-      address2: address2,
-      city: city,
-      state: state,
-      zip: zip,
-      country: country,
-      card_name: card_name,
-      card_amount: card_amount,
-      card_num: card_num,
-      expir_month: expir_month,
-      expir_year: expir_year,
-      card_cvs: card_cvs,
-    };
-
-    axios.post("http://localhost:8080/customer", value).then((response) => {
-      // handle success
-      //var resData = response.data;
-      // let data = JSON.stringify(resData);
-      // window.alert("Response recieved from server = " + data);
-    });
-  });
-
-  // Using useStyles inside the function component to create classes object
   const classes = useStyles();
+  const [balance, setBalance] = React.useState("500");
+  const [registered, setRegistered] = React.useState(false);
+  const [pending, setPending] = React.useState(false);
+  const [error, setError] = React.useState("");
+  const steps = ["Login Information", "Shipping Information", "Demo Wallet"];
 
-  // Created Hook Expressions React.useState()
-  // Declaring a state variable (activeStep) and call (setActiveStep)
-  const [activeStep, setActiveStep] = React.useState(0);
-  // Declaring a state variable (card_name) and call (setCard_name)
-  const [card_name, setCard_name] = React.useState("");
-  // Declaring a state variable (card_amount) and call (setCard_amount)
-  const [card_amount, setCard_amount] = React.useState("");
-  // Declaring a state variable (card_num) and call (setCard_num)
-  const [card_num, setCard_num] = React.useState("");
-  // Declaring a state variable (expir_month) and call (setExpir_month)
-  const [expir_month, setExpir_month] = React.useState("");
-  // Declaring a state variable expir_year) and call (setExpir_year)
-  const [expir_year, setExpir_year] = React.useState("");
-  // Declaring a state variable (card_cvs) and call (setCard_cvs)
-  const [card_cvs, setCard_cvs] = React.useState("");
-
-  // Declaring a const variable (steps) and assigning it an array with three values.
-  const steps = [
-    "Login Information",
-    "Shipping Information",
-    "Banking Details",
-  ];
-
-  /* Nested if statements with differing returns depending on whether or not there respective 
-  conditional argument have been satisfied*/
-
-  if (activeStep === 3 && card_num === "") {
-    alert("Please input your card number");
-    setActiveStep(0);
-  } else if (activeStep === 3 && expir_month === "") {
-    alert("Please input your card expiration Month.");
-    setActiveStep(0);
-  } else if (activeStep === 3 && expir_year === "") {
-    alert("Please input your card expiration Year.");
-    setActiveStep(0);
-  } else if (activeStep === 3 && card_cvs === "") {
-    alert("Please input your card CVS.");
-    setActiveStep(0);
-  } else if (activeStep === 3) {
-    saveCustomer();
-    setActiveStep(4);
-  } else if (activeStep === 4) {
-    return <Finish />;
+  async function register() {
+    if (pending) return;
+    setPending(true);
+    try {
+      await axios.post("http://localhost:8080/customer", {
+        ...props, demo_balance: Number(balance),
+      });
+      setRegistered(true);
+    } catch {
+      setError("Could not register. Check your fictional email, passphrase and demo balance.");
+    } finally {
+      setPending(false);
+    }
   }
-  // Return for the Banking function
+
+  if (registered) return <Finish />;
 
   return (
     <React.Fragment>
@@ -177,95 +92,25 @@ function Banking(props) {
             ))}
           </Stepper>
           <Typography variant="h6" gutterBottom>
-            Banking Details
+            Demo wallet
           </Typography>
-          <br />
-          <Grid container spacing={3}>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                required
-                id="card_name"
-                name="card_name"
-                label="Cardholder name"
-                value={card_name}
-                placeholder="Cardholder name"
-                onChange={(e) => setCard_name(e.target.value)}
-                fullWidth
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                required
-                id="card_amount"
-                name="card_amount"
-                label="Balance on the card"
-                value={card_amount}
-                placeholder="£ "
-                onChange={(e) => setCard_amount(e.target.value)}
-                fullWidth
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                required
-                id="card_num"
-                name="card_num"
-                label="Card number"
-                value={card_num}
-                placeholder="Card number"
-                onChange={(e) => setCard_num(e.target.value)}
-                fullWidth
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                required
-                id="expir_month"
-                name="expir_month"
-                label="Expiration Month"
-                value={expir_month}
-                placeholder="Expiration Month"
-                onChange={(e) => setExpir_month(e.target.value)}
-                fullWidth
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                required
-                id="expir_year"
-                name="expir_year"
-                label="Expiration Year"
-                value={expir_year}
-                placeholder="Expiration Year"
-                onChange={(e) => setExpir_year(e.target.value)}
-                fullWidth
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                required
-                id="card_cvs"
-                name="card_cvs"
-                label="CVS"
-                value={card_cvs}
-                placeholder="CVS"
-                onChange={(e) => setCard_cvs(e.target.value)}
-                fullWidth
-              />
-            </Grid>
-          </Grid>
-          <React.Fragment>
-            <div className={classes.buttons}>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={(e) => setActiveStep(3)}
-                className={classes.button}
-              >
-                Submit
-              </Button>
-            </div>
-          </React.Fragment>
+          <Typography>Choose a fictional starting balance. No payment details are needed.</Typography>
+          <TextField
+            id="demo_balance"
+            label="Demo balance (£)"
+            type="number"
+            inputProps={{ min: 0, max: 1000000 }}
+            value={balance}
+            onChange={(e) => setBalance(e.target.value)}
+            fullWidth
+          />
+          {error && <Typography role="alert" color="error">{error}</Typography>}
+          <div className={classes.buttons}>
+            <Button variant="contained" color="primary" disabled={pending}
+              onClick={register} className={classes.button}>
+              Submit
+            </Button>
+          </div>
         </Paper>
       </main>
       <div>

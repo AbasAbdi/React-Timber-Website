@@ -1,2 +1,4 @@
 node_modules/
 my-react-app/dist/
+my-server-app/Timber.local.db*
+my-server-app/Timber.db*

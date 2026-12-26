@@ -51,7 +51,7 @@ const useStyles = makeStyles((theme) => ({
 // Qualfi function
 function Shipping(props) {
   // Declaring the props for this function
-  const { isLogged, fName, lName, email, phone_number, password } = props;
+  const { fName, lName, email, phone_number, password } = props;
 
   // Using useStyles inside the function component to create classes object
   const classes = useStyles();
@@ -97,7 +97,6 @@ function Shipping(props) {
   } else if (activeStep === 2) {
     return (
       <Banking
-        isLogged={isLogged}
         fName={fName}
         lName={lName}
         email={email}
@@ -117,7 +116,7 @@ function Shipping(props) {
   const steps = [
     "Login Information",
     "Shipping Information",
-    "Banking Details",
+    "Demo Wallet",
   ];
 
   // Return for the Shipping function

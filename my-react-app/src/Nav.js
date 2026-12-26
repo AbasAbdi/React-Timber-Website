@@ -47,37 +47,13 @@ function Nav() {
   const [state, setState] = React.useState("home");
   const stud = useRecords("customer");
 
-  function updateLog() {
-    return (
-      stud.data &&
-      stud.data.map((login, idx) => {
-        const value = {
-          isLogged: "no",
-        };
-        axios
-          .put(`http://localhost:8080/updateCustomer/${login.cust_id}`, value)
-          .then((response) => {
-            /* handle success
-            var resData = response.data;
-            let data = JSON.stringify(resData);
-            window.alert("Response recieved from server = " + data);*/
-          });
-
-        const value2 = {
-          isLogged: "yes",
-        };
-        axios
-          .put(`http://localhost:8080/updateCustomer/${43}`, value2)
-          .then((response) => {
-            // handle success
-            //  var resData = response.data;
-            //let data = JSON.stringify(resData);
-            // window.alert("Response recieved from server = " + data);
-          });
-
-        return setState("SignOut");
-      })
-    );
+  async function updateLog() {
+    try {
+      await axios.delete("http://localhost:8080/session");
+      setState("SignOut");
+    } catch {
+      alert("Could not sign out. Please try again.");
+    }
   }
 
   // Return for the Nav function
@@ -173,7 +149,7 @@ function Nav() {
             </nav>
             {stud.data &&
               stud.data.map((cust, idx) => {
-                if (cust.cust_id === 43 && cust.isLogged === "yes") {
+                if (!cust.staff && cust.cust_id === 43 && cust.isLogged === "yes") {
                   return (
                     <Button
                       href="#"
@@ -185,7 +161,7 @@ function Nav() {
                       Login
                     </Button>
                   );
-                } else if (cust.cust_id !== 43 && cust.isLogged === "yes") {
+                } else if (cust.staff || (cust.cust_id !== 43 && cust.isLogged === "yes")) {
                   return (
                     <Button
                       href="#"
@@ -221,7 +197,7 @@ function Nav() {
             }
           })
         : null}
-      {state === "SignIn" ? <SignIn stud={stud} /> : null}
+      {state === "SignIn" ? <SignIn /> : null}
       {state === "SignOut" ? <Screen1 /> : null}
     </div>
   );

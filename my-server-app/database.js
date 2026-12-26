@@ -1,7 +1,9 @@
 const { DatabaseSync } = require("node:sqlite");
 
 // The app is a single-user demo. Use the SQLite library supplied with Node.
-const connection = new DatabaseSync(process.env.TIMBER_DB || "Timber.db");
+const connection = new DatabaseSync(
+  process.env.TIMBER_DB || require("node:path").join(__dirname, "Timber.local.db")
+);
 
 // Creating the table for the customer database
 const sql =
@@ -447,6 +449,8 @@ for (const ddl of [sql, sql3, sql2, sql4]) {
 
 // Keep the existing route callbacks, including sqlite3's lastID and changes.
 module.exports = {
+  prepare: sql => connection.prepare(sql),
+
   all(sql, params, callback) {
     let rows;
     try {

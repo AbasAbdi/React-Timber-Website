@@ -37,114 +37,38 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 // SignIn function
-function SignIn(props) {
-  // Declaring the props for this function
-  const { stud } = props;
-
-  // Using useStyles inside the function component to create classes object
+function SignIn() {
   const classes = useStyles();
-
-  // Created Hook Expressions React.useState()
-  // Declaring a state variable (first) and call (setFirst)
-  const [first, setFirst] = React.useState(0);
-  // Declaring a state variable (user) and call (setUser)
+  const [page, setPage] = React.useState("");
   const [user, setUser] = React.useState("Customer");
-  // Declaring a state variable (username) and call (setUsername)
   const [username, setUsername] = React.useState("");
-  // Declaring a state variable (password) and call (setPassword)
   const [password, setPassword] = React.useState("");
-  // Declaring a state variable (v) and call (setV)
-  const [v, setV] = React.useState(false);
-  // Declaring a state variable (customer_id) and call (setCustomer_id)
-  const [customer_id, setCustomer_id] = React.useState("");
+  const [pending, setPending] = React.useState(false);
+  const [error, setError] = React.useState("");
 
-  // An object containing the #staff login information
-  const staff = {
-    dw: { username: "DeptWomen", password: "DeptWomen" },
-    dm: { username: "DeptMen", password: "DeptMen" },
-    st: { username: "SalesTeam", password: "SalesTeam" },
-  };
-
-  function displayModuleHandler() {
-    setFirst(5);
-    return (
-      stud.data &&
-      stud.data.map((login, idx) => {
-        if (
-          login.email === username &&
-          login.password === password
-        ) {
-          return setV(true) + setCustomer_id(login.cust_id);
-        } else return null;
-      })
-    );
-  }
-
-  /* Nested if statements with differing returns depending on whether or not there respective 
-  conditional argument have been satisfied*/
-  if (first === 7) {
-    return <Screen1 />;
-  }
-  if (first === 6) {
-    return <Register />;
-  }
-  if (first === 5 && user === "") {
-    setFirst(4);
-    alert("Please select a user type.");
-  } else if (first === 5 && username === "") {
-    setFirst(4);
-    alert("Please input a username.");
-  } else if (first === 5 && password === "") {
-    setFirst(4);
-    alert("Please input a password");
-  } else if (
-    first === 5 &&
-    user === "Staff" &&
-    username === staff.dw.username &&
-    password === staff.dw.password
-  ) {
-    return <DeptWomen stud={stud} />;
-  } else if (
-    first === 5 &&
-    user === "Staff" &&
-    username === staff.dm.username &&
-    password === staff.dm.password
-  ) {
-    return <DeptMen stud={stud} />;
-  } else if (
-    first === 5 &&
-    user === "Staff" &&
-    username === staff.st.username &&
-    password === staff.st.password
-  ) {
-    return <Sales />;
-  } else if (first === 5 && user === "Customer" && v === true) {
-    const value1 = {
-      isLogged: "yes",
-    };
-    axios
-      .put(`http://localhost:8080/updateCustomer/${customer_id}`, value1)
-      .then((response) => {
-        // handle success
-        //  var resData = response.data;
-        //let data = JSON.stringify(resData);
-        // window.alert("Response recieved from server = " + data);
+  async function signIn(event) {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      const { data } = await axios.post("http://localhost:8080/session", {
+        user, username, password,
       });
-
-    const value2 = {
-      isLogged: "no",
-    };
-    axios
-      .put(`http://localhost:8080/updateCustomer/${43}`, value2)
-      .then((response) => {
-        // handle success
-        //  var resData = response.data;
-        //let data = JSON.stringify(resData);
-        // window.alert("Response recieved from server = " + data);
-      });
-    setFirst(7);
+      setPage(data.role);
+    } catch {
+      setError("Sign-in failed. Check your demo credentials and try again.");
+    } finally {
+      setPassword("");
+      setPending(false);
+    }
   }
-  // Return for the SignIn function
+
+  if (page === "Customer") return <Screen1 />;
+  if (page === "Register") return <Register />;
+  if (page === "DeptWomen") return <DeptWomen />;
+  if (page === "DeptMen") return <DeptMen />;
+  if (page === "SalesTeam") return <Sales />;
 
   return (
     <Container component="main" maxWidth="xs">
@@ -153,7 +77,9 @@ function SignIn(props) {
         <Typography component="h1" variant="h5">
           Sign in
         </Typography>
-        <form className={classes.form} noValidate>
+        <Typography>Use only a made-up account and a unique demo passphrase.</Typography>
+        {error && <Typography role="alert" color="error">{error}</Typography>}
+        <form className={classes.form} onSubmit={signIn}>
           <br />
           <Grid item xs={12} sm={4}>
             <InputLabel>User Type</InputLabel>
@@ -184,18 +110,20 @@ function SignIn(props) {
             required
             fullWidth
             name="password"
-            label="Password"
+            label="Demo passphrase"
+            value={password}
             type="password"
             id="password"
             onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
+            autoComplete="off"
           />
           <br />
           <Button
             fullWidth
             variant="contained"
             color="primary"
-            onClick={(e) => displayModuleHandler()}
+            type="submit"
+            disabled={pending}
             className={classes.submit}
           >
             Sign In
@@ -204,7 +132,9 @@ function SignIn(props) {
             fullWidth
             variant="contained"
             color="secondary"
-            onClick={(e) => setFirst(6)}
+            type="button"
+            disabled={pending}
+            onClick={() => setPage("Register")}
             className={classes.submit}
           >
             Register
